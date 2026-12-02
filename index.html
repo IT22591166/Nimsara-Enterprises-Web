@@ -333,6 +333,26 @@ dialog.t-dialog[open]{animation:pop .35s cubic-bezier(.2,.8,.2,1)}
 .wa-float:hover{transform:scale(1.08)}
 .wa-float .icon{width:28px;height:28px}
 
+/* Local review editor. Open with ?admin=1 */
+.admin-panel{display:none;padding:110px 0 70px;min-height:100vh}
+.admin-panel .admin-wrap{max-width:1000px;margin:0 auto;padding:0 24px}
+.admin-panel h1{font-size:clamp(2rem,4vw,3rem)}
+.admin-note{margin:14px 0 28px;color:var(--muted);max-width:75ch}
+.admin-layout{display:grid;grid-template-columns: minmax(260px,.8fr) minmax(0,1.2fr);gap:20px}
+.admin-box{padding:24px}
+.admin-list{display:grid;gap:10px;margin-top:16px}
+.admin-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;border:1px solid var(--glass-border);border-radius:12px}
+.admin-item strong{display:block;overflow-wrap:anywhere}
+.admin-item small{color:var(--muted)}
+.admin-fields{display:grid;gap:14px;margin-top:18px}
+.admin-fields label{display:grid;gap:6px;font-weight:600}
+.admin-fields input,.admin-fields select,.admin-fields textarea,.admin-output{font:inherit;color:var(--text);background:var(--field);border:1.5px solid var(--glass-border);border-radius:12px;padding:12px 14px;width:100%}
+.admin-fields textarea{min-height:120px;resize:vertical}
+.admin-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.admin-output{min-height:180px;margin-top:14px;font-family:monospace;font-size:.9rem}
+.admin-status{color:var(--gold-text);min-height:1.5em;margin-top:10px}
+@media(max-width:760px){.admin-layout{grid-template-columns:1fr}}
+
 /* Responsive */
 @media (max-width:1000px){
   .hero-grid{grid-template-columns:1fr}
@@ -638,6 +658,34 @@ dialog.t-dialog[open]{animation:pop .35s cubic-bezier(.2,.8,.2,1)}
   <svg class="icon" aria-hidden="true"><use href="#ic-chat"/></svg>
 </a>
 
+<section class="admin-panel" id="admin-panel">
+  <div class="admin-wrap">
+    <h1>Review manager</h1>
+    <p class="admin-note">Add, edit or remove the reviews shown on your public website. When you finish, copy the generated code into the TESTIMONIALS array in this file and commit the change to GitHub Pages.</p>
+    <p class="admin-note"><strong>Important:</strong> This is a static editor, not a secure login. Anyone who knows this URL can open it. Do not use it for private information.</p>
+    <div class="admin-layout">
+      <div class="glass admin-box">
+        <h3>Published reviews</h3>
+        <div class="admin-list" id="admin-review-list"></div>
+      </div>
+      <div class="glass admin-box">
+        <h3 id="admin-form-title">Add a review</h3>
+        <form class="admin-fields" id="admin-review-form">
+          <label>Client name<input id="admin-name" maxlength="60" required></label>
+          <label>Business or role<input id="admin-role" maxlength="80"></label>
+          <label>Rating<select id="admin-rating"><option value="5">5 stars</option><option value="4">4 stars</option><option value="3">3 stars</option><option value="2">2 stars</option><option value="1">1 star</option></select></label>
+          <label>Review<textarea id="admin-text" maxlength="400" required></textarea></label>
+          <div class="admin-actions"><button class="btn btn-gold" type="submit" id="admin-save">Add review</button><button class="btn btn-glass btn-small" type="button" id="admin-cancel" hidden>Cancel edit</button></div>
+        </form>
+        <div class="admin-actions"><button class="btn btn-glass btn-small" type="button" id="admin-export">Generate updated code</button></div>
+        <textarea class="admin-output" id="admin-output" readonly placeholder="Your updated TESTIMONIALS code will appear here."></textarea>
+        <div class="admin-actions"><button class="btn btn-glass btn-small" type="button" id="admin-copy">Copy code</button><a class="btn btn-glass btn-small" href="./">View website</a></div>
+        <p class="admin-status" id="admin-status" role="status"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <dialog class="t-dialog" id="t-dialog" aria-labelledby="t-title">
   <div class="t-inner">
     <button class="x" type="button" data-close aria-label="Close">&times;</button>
@@ -839,24 +887,14 @@ dialog.t-dialog[open]{animation:pop .35s cubic-bezier(.2,.8,.2,1)}
   });
 
   /* ---------- Testimonials ---------- */
-  var PKEY = 'ne-pending-reviews';
   var grid = document.getElementById('t-grid');
   var empty = document.getElementById('t-empty');
 
-  function loadPending() {
-    try {
-      var a = JSON.parse(localStorage.getItem(PKEY) || '[]');
-      return Array.isArray(a) ? a.slice(-5) : [];
-    } catch (e) { return []; }
-  }
-  function savePending(a) {
-    try { localStorage.setItem(PKEY, JSON.stringify(a.slice(-5))); } catch (e) {}
-  }
   function starText(n) {
     n = Math.max(1, Math.min(5, Number(n) || 5));
     return '★'.repeat(n) + '☆'.repeat(5 - n);
   }
-  function makeCard(t, pending) {
+  function makeCard(t) {
     var f = document.createElement('figure');
     f.className = 'glass card t-card reveal';
     var s = document.createElement('div');
@@ -876,22 +914,125 @@ dialog.t-dialog[open]{animation:pop .35s cubic-bezier(.2,.8,.2,1)}
       c.appendChild(r);
     }
     f.appendChild(s); f.appendChild(q); f.appendChild(c);
-    if (pending) {
-      var b = document.createElement('span');
-      b.className = 't-badge';
-      b.textContent = 'Awaiting approval. Only you can see this on this device.';
-      f.appendChild(b);
-    }
     return f;
   }
   function renderTestimonials() {
     grid.textContent = '';
-    TESTIMONIALS.forEach(function (t) { grid.appendChild(makeCard(t, false)); });
-    loadPending().forEach(function (t) { grid.appendChild(makeCard(t, true)); });
+    TESTIMONIALS.forEach(function (t) { grid.appendChild(makeCard(t)); });
     empty.hidden = grid.children.length > 0;
     grid.querySelectorAll('.reveal').forEach(prepReveal);
   }
   renderTestimonials();
+
+  /* Static admin editor. Changes are exported as code for a GitHub commit. */
+  if (new URLSearchParams(window.location.search).get('admin') === '1') {
+    document.querySelector('main').hidden = true;
+    document.querySelector('.site-footer').hidden = true;
+    document.querySelector('.wa-float').hidden = true;
+    document.getElementById('admin-panel').style.display = 'block';
+    document.title = 'Review Manager | Nimsara Enterprises';
+
+    var adminList = document.getElementById('admin-review-list');
+    var adminForm = document.getElementById('admin-review-form');
+    var adminName = document.getElementById('admin-name');
+    var adminRole = document.getElementById('admin-role');
+    var adminRating = document.getElementById('admin-rating');
+    var adminText = document.getElementById('admin-text');
+    var adminOutput = document.getElementById('admin-output');
+    var adminStatus = document.getElementById('admin-status');
+    var editIndex = -1;
+
+    function resetAdminForm() {
+      editIndex = -1;
+      adminForm.reset();
+      document.getElementById('admin-form-title').textContent = 'Add a review';
+      document.getElementById('admin-save').textContent = 'Add review';
+      document.getElementById('admin-cancel').hidden = true;
+    }
+    function renderAdminList() {
+      adminList.textContent = '';
+      if (!TESTIMONIALS.length) {
+        var note = document.createElement('p');
+        note.className = 'muted';
+        note.textContent = 'No published reviews yet.';
+        adminList.appendChild(note);
+        return;
+      }
+      TESTIMONIALS.forEach(function (review, index) {
+        var item = document.createElement('div');
+        item.className = 'admin-item';
+        var details = document.createElement('div');
+        var name = document.createElement('strong');
+        name.textContent = review.name + ' · ' + review.rating + '/5';
+        var role = document.createElement('small');
+        role.textContent = review.role || 'No role supplied';
+        details.appendChild(name);
+        details.appendChild(role);
+        var actions = document.createElement('div');
+        actions.className = 'admin-actions';
+        var edit = document.createElement('button');
+        edit.type = 'button'; edit.className = 'btn btn-glass btn-small'; edit.textContent = 'Edit';
+        edit.addEventListener('click', function () {
+          editIndex = index;
+          adminName.value = review.name;
+          adminRole.value = review.role || '';
+          adminRating.value = String(review.rating || 5);
+          adminText.value = review.text;
+          document.getElementById('admin-form-title').textContent = 'Edit review';
+          document.getElementById('admin-save').textContent = 'Save changes';
+          document.getElementById('admin-cancel').hidden = false;
+          adminName.focus();
+        });
+        var remove = document.createElement('button');
+        remove.type = 'button'; remove.className = 'btn btn-glass btn-small'; remove.textContent = 'Delete';
+        remove.addEventListener('click', function () {
+          if (!window.confirm('Delete this review?')) return;
+          TESTIMONIALS.splice(index, 1);
+          renderAdminList(); renderTestimonials();
+          adminStatus.textContent = 'Review deleted in this editor. Generate and copy the code to keep the change.';
+        });
+        actions.appendChild(edit); actions.appendChild(remove);
+        item.appendChild(details); item.appendChild(actions);
+        adminList.appendChild(item);
+      });
+    }
+    adminForm.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var review = {
+        name: adminName.value.trim(),
+        role: adminRole.value.trim(),
+        rating: Number(adminRating.value) || 5,
+        text: adminText.value.trim()
+      };
+      if (!review.name || !review.text) return;
+      if (editIndex >= 0) TESTIMONIALS[editIndex] = review;
+      else TESTIMONIALS.push(review);
+      resetAdminForm();
+      renderAdminList(); renderTestimonials();
+      adminStatus.textContent = 'Changes are in this browser session. Generate the code and commit it to GitHub to publish.';
+    });
+    document.getElementById('admin-cancel').addEventListener('click', resetAdminForm);
+    document.getElementById('admin-export').addEventListener('click', function () {
+      adminOutput.value = 'var TESTIMONIALS = ' + JSON.stringify(TESTIMONIALS, null, 2) + ';';
+      adminStatus.textContent = 'Code generated. Copy it into index.html, replacing the existing TESTIMONIALS array.';
+    });
+    document.getElementById('admin-copy').addEventListener('click', function () {
+      if (!adminOutput.value) {
+        adminStatus.textContent = 'Generate the updated code first.';
+        return;
+      }
+      adminOutput.select();
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(adminOutput.value).then(function () {
+          adminStatus.textContent = 'Code copied.';
+        }).catch(function () { adminStatus.textContent = 'Select the code and copy it manually.'; });
+      } else {
+        try { document.execCommand('copy'); adminStatus.textContent = 'Code copied.'; }
+        catch (e) { adminStatus.textContent = 'Select the code and copy it manually.'; }
+      }
+    });
+    renderAdminList();
+  }
 
   var dlg = document.getElementById('t-dialog');
   var tform = document.getElementById('t-form');
@@ -936,30 +1077,11 @@ dialog.t-dialog[open]{animation:pop .35s cubic-bezier(.2,.8,.2,1)}
     };
     if (!entry.name || !entry.text) { return; }
 
-    var pend = loadPending();
-    pend.push(entry);
-    savePending(pend);
-    renderTestimonials();
-
-    var waText = 'New review for the website\nName: ' + entry.name +
-      (entry.role ? '\nRole: ' + entry.role : '') +
+    var waText = 'New review for Nimsara Enterprises\nName: ' + entry.name +
+      (entry.role ? '\nBusiness or role: ' + entry.role : '') +
       '\nRating: ' + entry.rating + '/5\n\n' + entry.text;
-
-    if (FORM_ENDPOINT) {
-      fetch(FORM_ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify(entry)
-      }).then(function (r) {
-        if (!r.ok) { throw new Error('send failed'); }
-        finish('Thank you. Your review was sent and will appear on this page once we approve it.', null);
-      }).catch(function () {
-        finish('We could not send it directly. Tap the button to send your review on WhatsApp instead.', waText);
-      });
-    } else {
-      openWA(waText);
-      finish('Thank you. WhatsApp is opening with your review ready. Tap send, and we will add it here once approved. If nothing opened, use the button below.', waText);
-    }
+    openWA(waText);
+    finish('Thank you for your review. WhatsApp is opening so you can send it to us. Reviews are added to the website after they have been checked.', waText);
   });
 })();
 </script>
