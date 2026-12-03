@@ -264,12 +264,15 @@ section[id]{scroll-margin-top:96px}
 .step p{margin-top:8px;color:var(--muted)}
 
 /* Testimonials */
-.t-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:20px;margin-top:44px}
+.t-grid{display:block;columns:290px;column-gap:20px;margin-top:44px}
+.t-grid > .t-card{margin:0 0 20px;break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid;display:flex}
 .t-card{margin:0;padding:28px;display:flex;flex-direction:column;gap:14px}
 .t-stars{color:var(--gold-text);letter-spacing:.14em;font-size:1.1rem}
 .t-card blockquote{margin:0;font-size:1.02rem;overflow-wrap:anywhere}
 .t-card figcaption{margin-top:auto;display:grid;gap:2px}
 .t-card figcaption span{color:var(--muted);font-size:.92rem}
+.t-country{display:flex;align-items:center;gap:8px;margin-top:6px}
+.flag{width:24px;height:16px;border-radius:3px;box-shadow:0 0 0 1px rgba(128,128,128,.45);flex:none}
 .t-badge{display:inline-block;font-size:.82rem;padding:4px 12px;border-radius:999px;border:1px dashed var(--gold);color:var(--gold-text);align-self:flex-start}
 .t-empty{margin-top:44px;padding:40px;text-align:center}
 .t-empty p{max-width:46ch;margin:0 auto;color:var(--muted)}
@@ -419,6 +422,47 @@ dialog.t-dialog[open]{animation:pop .35s cubic-bezier(.2,.8,.2,1)}
   <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol>
   <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6 0-.9.7-1.5 1.6-1.5H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"/><circle cx="7.5" cy="11" r=".9"/><circle cx="10" cy="7.5" r=".9"/><circle cx="14.5" cy="7.5" r=".9"/></symbol>
   <symbol id="i-case" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></symbol>
+
+  <!-- Country flags for reviews. Each one is drawn in a 30 by 20 box. -->
+  <symbol id="flag-lk" viewBox="0 0 30 20">
+    <rect width="30" height="20" fill="#FFBE29"/>
+    <rect x="1" y="1" width="4" height="18" fill="#00534E"/>
+    <rect x="5" y="1" width="4" height="18" fill="#EB7400"/>
+    <rect x="10" y="1" width="19" height="18" fill="#8D153A"/>
+    <rect x="10.8" y="1.8" width="17.4" height="16.4" fill="none" stroke="#FFBE29" stroke-width=".6"/>
+    <circle cx="12.2" cy="3.4" r=".9" fill="#FFBE29"/><circle cx="26.8" cy="3.4" r=".9" fill="#FFBE29"/>
+    <circle cx="12.2" cy="16.6" r=".9" fill="#FFBE29"/><circle cx="26.8" cy="16.6" r=".9" fill="#FFBE29"/>
+    <g fill="#FFBE29">
+      <circle cx="15.3" cy="8" r="3"/>
+      <path d="M13.4 8.2c-.9.4-1.1 1.4-.4 2.2.5.6 1.6.7 2.4.2l-.2-2.2z" fill="#8D153A"/>
+      <path d="M15.4 9.4c.2 1.3 1.4 2.6 3 2.8l6.3-1.4c.8-.2 1.3-.9 1.2-1.7-.1-1-1-1.6-2-1.6h-6.4z"/>
+      <rect x="16.4" y="11.4" width="1.4" height="4.8" rx=".6"/>
+      <rect x="18.6" y="11.8" width="1.3" height="4.4" rx=".6"/>
+      <rect x="22" y="11.4" width="1.3" height="4.8" rx=".6"/>
+      <rect x="24" y="10.8" width="1.4" height="5.4" rx=".6"/>
+      <circle cx="17.9" cy="5.1" r="1"/>
+      <circle cx="26.9" cy="5.7" r="1.1"/>
+    </g>
+    <path d="M25.2 9.6c2 .1 2.8-1.7 1.9-3.5" fill="none" stroke="#FFBE29" stroke-width=".9" stroke-linecap="round"/>
+    <path d="M17 9.4l.9-4.2" fill="none" stroke="#FFBE29" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M18.1 4.7C20 2.6 22.4 2.4 24.4 3.2c-1.9.1-3.8.9-5.2 2.4z" fill="#FFBE29"/>
+    <path d="M16.8 4l2.6 1.9" fill="none" stroke="#FFBE29" stroke-width=".8" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="flag-qa" viewBox="0 0 30 20">
+    <rect width="30" height="20" fill="#8A1538"/>
+    <path d="M0 0H8L11 1.111L8 2.222L11 3.333L8 4.444L11 5.556L8 6.667L11 7.778L8 8.889L11 10L8 11.111L11 12.222L8 13.333L11 14.444L8 15.556L11 16.667L8 17.778L11 18.889L8 20H0Z" fill="#fff"/>
+  </symbol>
+  <symbol id="flag-gb" viewBox="0 0 30 20">
+    <clipPath id="gb-clip"><rect width="30" height="20"/></clipPath>
+    <clipPath id="gb-diag"><path d="M15 10h15v10zv10h-15zh-15v-10zv-10h15z"/></clipPath>
+    <g clip-path="url(#gb-clip)">
+      <rect width="30" height="20" fill="#012169"/>
+      <path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/>
+      <path d="M0 0L30 20M30 0L0 20" clip-path="url(#gb-diag)" stroke="#C8102E" stroke-width="2.6"/>
+      <path d="M15 0V20M0 10H30" stroke="#fff" stroke-width="6.6"/>
+      <path d="M15 0V20M0 10H30" stroke="#C8102E" stroke-width="4"/>
+    </g>
+  </symbol>
 </svg>
 
 <header class="site-header glass" id="site-header">
@@ -675,6 +719,7 @@ dialog.t-dialog[open]{animation:pop .35s cubic-bezier(.2,.8,.2,1)}
           <label>Business or role<input id="admin-role" maxlength="80"></label>
           <label>Business page link (optional)<input id="admin-url" type="url" placeholder="https://..."></label>
           <label>Rating<select id="admin-rating"><option value="">No rating supplied</option><option value="5">5 stars</option><option value="4">4 stars</option><option value="3">3 stars</option><option value="2">2 stars</option><option value="1">1 star</option></select></label>
+          <label>Country (shows a flag)<select id="admin-country"><option value="">No flag</option><option value="lk">Sri Lanka</option><option value="qa">Qatar</option><option value="gb">United Kingdom</option></select></label>
           <label>Review<textarea id="admin-text" maxlength="400" required></textarea></label>
           <div class="admin-actions"><button class="btn btn-gold" type="submit" id="admin-save">Add review</button><button class="btn btn-glass btn-small" type="button" id="admin-cancel" hidden>Cancel edit</button></div>
         </form>
@@ -743,25 +788,48 @@ dialog.t-dialog[open]{animation:pop .35s cubic-bezier(.2,.8,.2,1)}
      and new reviews are emailed to you. Leave it empty and reviews arrive on WhatsApp. */
   var FORM_ENDPOINT = '';
 
-  /* Approved reviews go here. Copy the example, fill it in and remove the slashes.
-     { name: 'Client name', role: 'Business or role', rating: 5, text: 'Their words.' }, */
+  /* Approved reviews go here. The easiest way to change them is the editor at your-site/?admin=1.
+     country can be 'lk' (Sri Lanka), 'qa' (Qatar) or 'gb' (United Kingdom). rating is optional.
+     { name: 'Client name', role: 'Business or role', country: 'lk', text: 'Their words.' }, */
+  var COUNTRIES = { lk: 'Sri Lanka', qa: 'Qatar', gb: 'United Kingdom' };
   var TESTIMONIALS = [
     {
       name: 'Owner, Kiyora Hotel & Restaurant',
       role: 'Kiyora Hotel & Restaurant',
       url: 'https://www.facebook.com/profile.php?id=61589392417451',
+      country: 'lk',
       text: 'Sadeepa designed our flyers, banners, posters, and menu to a high standard and delivered them within a reasonable timeframe.'
     },
     {
       name: 'Director, VS Lanka Tours',
       role: 'VS Lanka Tours',
       url: 'https://www.facebook.com/vslankatours/',
+      country: 'lk',
       text: 'Working with Sadeepa has made things much easier. He manages our website and social media effortlessly.'
     },
     {
       name: 'Falco Enterprises',
       role: 'Client',
+      country: 'lk',
       text: 'Nimsara created our main website and delivered it within one day.'
+    },
+    {
+      name: 'Ziyan',
+      role: 'Academic support',
+      country: 'qa',
+      text: 'I had a really good experience working with you. The communication was smooth, and everything was handled professionally. You understood my requirements well and delivered quality work on time. I truly appreciate your effort, support, and attention to detail. Highly recommended and will surely refer you!'
+    },
+    {
+      name: 'Sawmi',
+      role: 'IoT project',
+      country: 'gb',
+      text: 'Got help from Sadeepa on an IoT project, and it was excellent and very efficient. The code ran smoothly on my devices, and the device choices gave a good outcome.'
+    },
+    {
+      name: 'Jack and Izzy',
+      role: 'WordPress website',
+      country: 'gb',
+      text: 'Worked with Sadeepa on a WordPress project and the outcome was superb.'
     }
   ];
   /* --------------------------------------------- */
@@ -941,7 +1009,24 @@ dialog.t-dialog[open]{animation:pop .35s cubic-bezier(.2,.8,.2,1)}
       }
       c.appendChild(r);
     }
-    f.appendChild(s); f.appendChild(q); f.appendChild(c);
+    if (t.country && COUNTRIES[t.country]) {
+      var NS = 'http://www.w3.org/2000/svg';
+      var k = document.createElement('div');
+      k.className = 't-country';
+      var fl = document.createElementNS(NS, 'svg');
+      fl.setAttribute('class', 'flag');
+      fl.setAttribute('viewBox', '0 0 30 20');
+      fl.setAttribute('aria-hidden', 'true');
+      var u = document.createElementNS(NS, 'use');
+      u.setAttribute('href', '#flag-' + t.country);
+      fl.appendChild(u);
+      var kn = document.createElement('span');
+      kn.textContent = COUNTRIES[t.country];
+      k.appendChild(fl);
+      k.appendChild(kn);
+      c.appendChild(k);
+    }
+    f.appendChild(q); f.appendChild(c);
     return f;
   }
   function renderTestimonials() {
@@ -966,6 +1051,7 @@ dialog.t-dialog[open]{animation:pop .35s cubic-bezier(.2,.8,.2,1)}
     var adminRole = document.getElementById('admin-role');
     var adminUrl = document.getElementById('admin-url');
     var adminRating = document.getElementById('admin-rating');
+    var adminCountry = document.getElementById('admin-country');
     var adminText = document.getElementById('admin-text');
     var adminOutput = document.getElementById('admin-output');
     var adminStatus = document.getElementById('admin-status');
@@ -994,7 +1080,7 @@ dialog.t-dialog[open]{animation:pop .35s cubic-bezier(.2,.8,.2,1)}
         var name = document.createElement('strong');
         name.textContent = review.name + (review.rating ? ' · ' + review.rating + '/5' : ' · No rating supplied');
         var role = document.createElement('small');
-        role.textContent = review.role || 'No role supplied';
+        role.textContent = (review.role || 'No role supplied') + (review.country && COUNTRIES[review.country] ? ' · ' + COUNTRIES[review.country] : '');
         details.appendChild(name);
         details.appendChild(role);
         var actions = document.createElement('div');
@@ -1007,6 +1093,7 @@ dialog.t-dialog[open]{animation:pop .35s cubic-bezier(.2,.8,.2,1)}
           adminRole.value = review.role || '';
           adminUrl.value = review.url || '';
           adminRating.value = review.rating ? String(review.rating) : '';
+          adminCountry.value = review.country || '';
           adminText.value = review.text;
           document.getElementById('admin-form-title').textContent = 'Edit review';
           document.getElementById('admin-save').textContent = 'Save changes';
@@ -1033,11 +1120,13 @@ dialog.t-dialog[open]{animation:pop .35s cubic-bezier(.2,.8,.2,1)}
         role: adminRole.value.trim(),
         url: adminUrl.value.trim(),
         rating: adminRating.value ? Number(adminRating.value) : null,
+        country: adminCountry.value,
         text: adminText.value.trim()
       };
       if (!review.name || !review.text) return;
       if (!review.url) delete review.url;
       if (!review.rating) delete review.rating;
+      if (!review.country) delete review.country;
       if (editIndex >= 0) TESTIMONIALS[editIndex] = review;
       else TESTIMONIALS.push(review);
       resetAdminForm();
